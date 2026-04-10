@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Đăng nhập</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #0a0a0f;
+      font-family: 'Inter', sans-serif;
+      overflow: hidden;
+    }
+
+    /* Background grid */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+      background-size: 60px 60px;
+      pointer-events: none;
+    }
+
+    /* Glow orbs */
+    body::after {
+      content: '';
+      position: fixed;
+      width: 600px; height: 600px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(99,102,241,0.12) 0%, transparent 70%);
+      top: -200px; left: -200px;
+      pointer-events: none;
+    }
+
+    .card {
+      position: relative;
+      width: 420px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 20px;
+      padding: 44px 40px;
+      backdrop-filter: blur(20px);
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      inset: -1px;
+      border-radius: 21px;
+      background: linear-gradient(135deg, rgba(99,102,241,0.3), transparent 50%, rgba(99,102,241,0.1));
+      mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      mask-composite: exclude;
+      padding: 1px;
+      pointer-events: none;
+    }
+
+    .logo-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 32px;
+    }
+
+    .logo-box {
+      width: 44px; height: 44px;
+      background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .logo-box svg { width: 22px; height: 22px; }
+
+    .logo-text h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: -0.3px;
+    }
+
+    .logo-text p {
+      font-size: 12px;
+      color: rgba(255,255,255,0.4);
+      margin-top: 1px;
+    }
+
+    .form-group {
+      margin-bottom: 18px;
+    }
+
+    label {
+      display: block;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.4);
+      margin-bottom: 8px;
+    }
+
+    input {
+      width: 100%;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 10px;
+      color: #fff;
+      font-size: 14px;
+      font-family: 'Inter', sans-serif;
+      padding: 11px 14px;
+      outline: none;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    input::placeholder { color: rgba(255,255,255,0.2); }
+    input:focus { border-color: rgba(99,102,241,0.6); background: rgba(99,102,241,0.06); }
+
+    .btn {
+      width: 100%;
+      padding: 13px;
+      background: linear-gradient(135deg, #6366f1, #4f46e5);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 500;
+      font-family: 'Inter', sans-serif;
+      cursor: pointer;
+      margin-top: 8px;
+      position: relative;
+      overflow: hidden;
+      transition: opacity 0.2s;
+    }
+
+    .btn:hover:not(:disabled) { opacity: 0.88; }
+    .btn:active:not(:disabled) { transform: scale(0.99); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-text { position: relative; z-index: 1; }
+
+    .error-box {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      background: rgba(239,68,68,0.1);
+      border: 1px solid rgba(239,68,68,0.25);
+      color: #f87171;
+      font-size: 13px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      margin-top: 14px;
+    }
+
+    .error-box.show { display: flex; }
+
+    .spinner {
+      display: none;
+      width: 16px; height: 16px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      margin: 0 auto;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="logo-row">
+      <img src="https://raw.githubusercontent.com/DuyLong22/logo-arko/main/favicon%20(1).png" 
+          alt="Arkopharma" 
+          style="width:44px; height:44px; border-radius:12px; object-fit:contain;">
+      <div class="logo-text">
+        <h1>Arkopharma</h1>
+        <p>Dashboard T&amp;L — Restricted Access</p>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Tên đăng nhập</label>
+      <input type="text" id="username" placeholder="Nhập username" autocomplete="off" autocapitalize="off">
+    </div>
+
+    <div class="form-group">
+      <label>Mật khẩu</label>
+      <input type="password" id="password" placeholder="Nhập mật khẩu">
+    </div>
+
+    <button class="btn" id="loginBtn" onclick="doLogin()">
+      <span class="btn-text" id="btnText">Đăng nhập</span>
+      <div class="spinner" id="spinner"></div>
+    </button>
+
+    <div class="error-box" id="errorBox">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" flex-shrink="0">
+        <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+      </svg>
+      <span id="errorMsg"></span>
+    </div>
+  </div>
+
+  <script>
+  function setCookie(name, value, minutes) {
+    const expires = new Date(Date.now() + minutes * 60 * 1000).toUTCString();
+    document.cookie = name + '=' + value + '; expires=' + expires + '; path=/; SameSite=None; Secure';
+  }
+
+  function getCookie(name) {
+    const match = document.cookie.match(new RegExp('(?:^|; )' + name + '=([^;]*)'));
+    return match ? decodeURIComponent(match[1]) : null;
+  }
+
+  function deleteCookie(name) {
+    document.cookie = name + '=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/';
+  }
+
+  function showError(msg) {
+    document.getElementById('errorMsg').textContent = msg;
+    document.getElementById('errorBox').classList.add('show');
+  }
+
+  function setLoading(on) {
+    document.getElementById('loginBtn').disabled = on;
+    document.getElementById('btnText').style.display = on ? 'none' : '';
+    document.getElementById('spinner').style.display = on ? 'block' : 'none';
+  }
+
+  // ── Dùng khi đã có cookie (lần vào lại) ─────────────────────
+  function loadDashboard(token) {
+    setLoading(true);
+    google.script.run
+      .withSuccessHandler(function(res) {
+        if (res.success) {
+          localStorage.setItem('arko_token', token);
+          document.open();
+          document.write(res.html);
+          document.close();
+          document.title = "Arkopharma - Dashboard (T&L)";
+        } else {
+          deleteCookie('arko_token');
+          showError(res.message || 'Phiên hết hạn, vui lòng đăng nhập lại.');
+          setLoading(false);
+        }
+      })
+      .withFailureHandler(function() {
+        showError('Lỗi tải trang. Vui lòng thử lại.');
+        setLoading(false);
+      })
+      .getIndexPage(token);
+  }
+
+  // ── Đăng nhập: 1 request duy nhất ───────────────────────────
+  function doLogin() {
+    const username = document.getElementById('username').value.trim();
+    const password = document.getElementById('password').value;
+
+    if (!username || !password) {
+      showError('Vui lòng nhập đầy đủ thông tin.');
+      return;
+    }
+
+    setLoading(true);
+    document.getElementById('errorBox').classList.remove('show');
+
+    google.script.run
+      .withSuccessHandler(function(res) {
+        if (res.success) {
+          setCookie('arko_token', res.token, 480);
+          localStorage.setItem('arko_token', res.token);
+          // ✅ HTML đã có sẵn trong cùng response — vào liền
+          document.open();
+          document.write(res.html);
+          document.close();
+          document.title = "Arkopharma - Dashboard (T&L)";
+        } else {
+          showError(res.message || 'Sai tài khoản hoặc mật khẩu.');
+          setLoading(false);
+        }
+      })
+      .withFailureHandler(function() {
+        showError('Lỗi kết nối. Vui lòng thử lại.');
+        setLoading(false);
+      })
+      .loginAndGetIndex(username, password); // ✅ 1 request thay vì 2
+  }
+
+  window.addEventListener('load', function() {
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') doLogin();
+    });
+
+    // Cookie còn hạn → vào thẳng (vẫn cần getIndexPage để lấy HTML)
+    var existingToken = getCookie('arko_token');
+    if (existingToken) {
+      loadDashboard(existingToken);
+    }
+  });
+</script>
+</body>
+</html>
